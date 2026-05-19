@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#173a2a" />
+  <title>Cubons v5 propre</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🌲</div>
+      <div>
+        <h1>CUBONS v5</h1>
+        <p id="contextLine">Aucune forêt chargée</p>
+      </div>
+    </div>
+    <button id="installBtn" class="btn ghost hidden">Installer</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="param">Paramétrages</button>
+    <button class="tab" data-tab="saisie">Saisie</button>
+    <button class="tab" data-tab="synthese">Synthèse</button>
+    <button class="tab" data-tab="forets">Forêts / martelages</button>
+    <button class="tab" data-tab="aide">Mode d’emploi</button>
+  </nav>
+
+  <main>
+    <section id="param" class="panel active">
+      <div class="grid2">
+        <div class="card">
+          <h2>Forêt et martelage</h2>
+          <label>Forêt active<select id="foretSelect"></select></label>
+          <div class="line"><input id="newForet" placeholder="Nouvelle forêt" /><button id="createForet" class="btn">Créer</button></div>
+          <label>Martelage actif<select id="martelageSelect"></select></label>
+          <div class="line"><input id="newMartelage" placeholder="Nouveau martelage" /><button id="createMartelage" class="btn">Créer</button></div>
+        </div>
+
+        <div class="card">
+          <h2>Sauvegarde</h2>
+          <p class="hint">La sauvegarde est automatique sur cet appareil. Un export JSON permet d’archiver ou de transférer vos forêts et martelages.</p>
+          <div class="actions">
+            <button id="exportBackup" class="btn">Exporter sauvegarde JSON</button>
+            <label class="btn file">Importer sauvegarde JSON<input id="importBackup" type="file" accept=".json,application/json" /></label>
+            <button id="resetAll" class="btn danger">Tout réinitialiser</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Paramétrages export</h2>
+        <div class="grid2">
+          <label>1. Forêt / parcelle<input id="pForetParcelle" placeholder="Ex. Domaine de Tarteret — PF 24a" /></label>
+          <label>2. Martelage / estimation <span class="light">(T25 et A82)</span><textarea id="pMartelage" rows="3" placeholder="Ex. T25 : Dupont Paul / A82 : Martin Lucas"></textarea></label>
+          <label>3. Observations / points importants <span class="light">(A83)</span><textarea id="pObservations" rows="3" placeholder="Ex. accès difficile, sol humide, régénération..."></textarea></label>
+          <label>4. Entrée libre <span class="light">(A84)</span><textarea id="pLibre" rows="3" placeholder="Champ libre"></textarea></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Parcelles forestières</h2>
+        <div class="line"><input id="newParcelle" placeholder="Ex. PF 24a" /><button id="addParcelle" class="btn plus">+</button></div>
+        <div id="parcellesAdmin" class="chips"></div>
+      </div>
+    </section>
+
+    <section id="saisie" class="panel">
+      <div class="entryCard" id="entryTop">
+        <div class="bloc">
+          <h2>1. Parcelle forestière</h2>
+          <div id="parcelleButtons" class="buttonGrid"></div>
+          <div class="line compact"><input id="quickParcelle" placeholder="Ajouter une parcelle" /><button id="quickAddParcelle" class="btn plus">+</button></div>
+        </div>
+
+        <div class="bloc">
+          <h2>2. Essence</h2>
+          <div id="essenceButtons" class="buttonGrid"></div>
+          <div class="line compact"><input id="customEssence" placeholder="Autre essence" /><button id="setCustomEssence" class="btn">Valider</button></div>
+        </div>
+
+        <div class="bloc">
+          <h2>3. État / qualité optionnelle</h2>
+          <div id="qualiteButtons" class="buttonGrid"></div>
+          <div class="line compact"><input id="customQualite" placeholder="Autre qualité / état" /><button id="setCustomQualite" class="btn">Valider</button></div>
+        </div>
+
+        <div class="bloc">
+          <h2>4. Diamètre à 1,30 m — cm</h2>
+          <div id="diametreButtons" class="buttonGrid numeric"></div>
+          <div class="line compact"><input id="customDiametre" type="number" inputmode="numeric" min="1" step="1" placeholder="Diamètre libre" /><button id="setCustomDiametre" class="btn">Valider</button></div>
+        </div>
+
+        <div class="bloc">
+          <h2>5. Hauteur bois d’œuvre — m</h2>
+          <div id="hauteurButtons" class="buttonGrid numeric"></div>
+          <div class="line compact"><input id="customHauteur" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Hauteur libre" /><button id="setCustomHauteur" class="btn">Valider</button></div>
+        </div>
+
+        <div class="bloc previewBloc">
+          <h2>Prévisualisation</h2>
+          <div id="currentRecap" class="recap">Sélectionnez une parcelle, une essence, un diamètre et une hauteur.</div>
+          <div class="actions bigActions">
+            <button id="addTree" class="btn primary">Ajouter l’arbre</button>
+            <button id="clearEntry" class="btn ghost">Annuler / effacer</button>
+          </div>
+          <p id="status" class="status">Prêt.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="synthese" class="panel">
+      <div class="card">
+        <h2>Synthèse du martelage</h2>
+        <div id="totals" class="totals"></div>
+        <div class="actions">
+          <button id="exportExcel" class="btn primary">Exporter Excel modèle</button>
+          <button id="exportCsv" class="btn">Exporter CSV</button>
+          <button id="emptyMartelage" class="btn danger">Vider le martelage</button>
+        </div>
+        <div class="tableWrap"><table><thead><tr><th>#</th><th>Parcelle</th><th>Essence</th><th>Qualité</th><th>Diam.</th><th>Haut.</th><th>Volume</th><th></th></tr></thead><tbody id="treeRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="forets" class="panel">
+      <div class="card"><h2>Forêts et martelages enregistrés</h2><div id="foretCards" class="cards"></div></div>
+    </section>
+
+    <section id="aide" class="panel">
+      <div class="card prose">
+        <h2>Mode d’emploi</h2>
+        <h3>1. Forêt</h3><p>Créez une forêt pour regrouper l’ensemble des martelages associés à une même propriété ou à un même dossier.</p>
+        <h3>2. Martelage</h3><p>Créez un martelage pour chaque opération : martelage principal, estimation, complément de saisie, parcelle particulière, etc.</p>
+        <h3>3. Paramétrages</h3><p>Les champs Forêt/parcelle, Martelage/estimation, Observations et Entrée libre sont repris dans l’export aux emplacements prévus : T25, A82, A83 et A84.</p>
+        <h3>4. Saisie terrain</h3><p>L’ordre de saisie reprend la logique validée : parcelle, essence, qualité éventuelle, diamètre, hauteur, puis ajout de l’arbre.</p>
+        <h3>5. Parcelles</h3><p>Les parcelles sont ajoutables par le bouton +. Elles sont ensuite proposées sous forme de boutons, afin de limiter les saisies clavier.</p>
+        <h3>6. Sauvegarde et reprise</h3><p>Les données sont automatiquement sauvegardées dans le navigateur. Vous pouvez fermer l’application et reprendre plus tard. L’export JSON permet de transférer ou d’archiver les données.</p>
+        <h3>7. Export</h3><p>L’export Excel conserve un modèle multi-feuilles : Paramétrages, Saisie et Synthèse. L’essence exportée prend la forme « Essence Parcelle », par exemple « Chêne PF 24a ».</p>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
